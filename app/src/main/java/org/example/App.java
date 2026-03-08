@@ -55,10 +55,19 @@ public class App {
         }
       }
       // When game ends, prompt user to play again
-      System.out.println("Play again? (y/n)");
-      String again = sc.nextLine();
-      if (!again.equalsIgnoreCase("y")) {
-        play = false;
+      String again;
+      while (true) {
+        System.out.println("Play again? (y/n)");
+        again = sc.nextLine().trim();
+        if (again.equalsIgnoreCase("y")) {
+          play = true;
+          break;
+        }
+        if (again.equalsIgnoreCase("n")) {
+          play = false;
+          break;
+        }
+        System.out.println("Invalid input, enter y or n.");
       }
     }
     System.out.println("Goodbye!");
