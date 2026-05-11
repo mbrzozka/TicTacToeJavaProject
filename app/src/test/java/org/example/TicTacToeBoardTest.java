@@ -12,13 +12,15 @@ public class TicTacToeBoardTest {
         assertTrue(s.contains("1"));
         assertTrue(s.contains("9"));
     }
-    // Test that the reset method resets the board
+
+    // Test that the mark method works and prevents overwriting
     @Test
     public void testMark() {
         TicTacToeBoard b = new TicTacToeBoard();
         assertTrue(b.mark(1, 'X'));
         assertFalse(b.mark(1, 'O')); // Already taken
     }
+
     // Test that the mark method returns false if cell number is out of range
     @Test
     public void testOutOfRange() {
@@ -26,6 +28,7 @@ public class TicTacToeBoardTest {
         assertFalse(b.mark(0, 'X'));
         assertFalse(b.mark(10, 'X'));
     }
+
     // Test that checkWinner can recognize a winner in a row
     @Test
     public void testWinnerRow() {
@@ -35,6 +38,7 @@ public class TicTacToeBoardTest {
         b.mark(3, 'X');
         assertEquals('X', b.checkWinner());
     }
+
     // Test that checkWinner can recognize a winner in a column
     @Test
     public void testWinnerColumn() {
@@ -44,6 +48,7 @@ public class TicTacToeBoardTest {
         b.mark(7, 'O');
         assertEquals('O', b.checkWinner());
     }
+
     // Test that checkWinner can recognize a winner in a diagonal
     @Test
     public void testWinnerDiagonal() {
@@ -51,7 +56,8 @@ public class TicTacToeBoardTest {
         b.mark(1,'X'); b.mark(5,'X'); b.mark(9,'X');
         assertEquals('X', b.checkWinner());
     }
-    // Test that checkWinner can recognize a draw
+
+    // Test that checkWinner can recognize a draw (board full)
     @Test
     public void testDraw() {
         TicTacToeBoard b = new TicTacToeBoard();
@@ -60,6 +66,36 @@ public class TicTacToeBoardTest {
         b.mark(7,'O'); b.mark(8,'X'); b.mark(9,'X');
         assertTrue(b.isFull());
     }
-    
 
+    // Tests that the isEmpty method works correctly
+    @Test
+    public void testIsEmptyAndMarkCount() {
+        TicTacToeBoard b = new TicTacToeBoard();
+        assertTrue(b.isEmpty());
+        assertEquals(0, b.getMarkCount());
+        b.mark(1, 'X');
+        assertFalse(b.isEmpty());
+        assertEquals(1, b.getMarkCount());
+    }
+
+    // Tests that the isCellFree method works correctly
+    @Test
+    public void testIsCellFree() {
+        TicTacToeBoard b = new TicTacToeBoard();
+        assertTrue(b.isCellFree(1));
+        b.mark(1, 'X');
+        assertFalse(b.isCellFree(1));
+        assertFalse(b.isCellFree(0));
+        assertFalse(b.isCellFree(10));
+    }
+
+    // Tests that the wouldWinIfMarked method correctly identifies winning moves
+    @Test
+    public void testWouldWinIfMarked() {
+        TicTacToeBoard b = new TicTacToeBoard();
+        b.mark(1, 'X');
+        b.mark(2, 'X');
+        assertTrue(b.wouldWinIfMarked(3, 'X'));
+        assertFalse(b.wouldWinIfMarked(3, 'O'));
+    }
 }

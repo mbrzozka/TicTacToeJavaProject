@@ -12,15 +12,37 @@ public class App {
   }
 
   public static void main(String[] args) {
+    // Create new instances of Scanner, TicTacToeBoard, and GameStats
     Scanner sc = new Scanner(System.in);
     TicTacToeBoard board = new TicTacToeBoard();
     GameStats stats = new GameStats();
     System.out.println("Welcome to TicTacToe");
+    // Ask user to select game mode
+    int mode = readGameMode(sc);
+    boolean xIsComputer = false;
+    boolean oIsComputer = false;
+    if (mode == 1) {
+      System.out.println("You chose Human vs Human.");
+    } else if (mode == 2) {
+      System.out.println("Great! The computer will go second.");
+      oIsComputer = true;
+    } else if (mode == 3) {
+      System.out.println("Great! The computer will go first.");
+      xIsComputer = true;
+    }
+    // Create computer player instances if needed
+    OpportunisticComputerPlayer xComputer =
+        xIsComputer ? new OpportunisticComputerPlayer('X') : null;
+    OpportunisticComputerPlayer oComputer =
+        oIsComputer ? new OpportunisticComputerPlayer('O') : null;
+    // Main game loop
     boolean play = true;
     // Track who starts each round
     char startingPlayer = 'X';
     while (play) {
-      char winner = playRound(sc, board, startingPlayer);
+      char winner = playRound(sc, board, startingPlayer,
+                              xIsComputer, oIsComputer,
+                              xComputer, oComputer);
       updateStats(stats, winner);
       startingPlayer = TurnManager.nextStarter(winner, startingPlayer);
       printGameLog(stats);
@@ -32,13 +54,52 @@ public class App {
     sc.close();
   }
 
+  // This method prompts the user to select a game mode and validates the input
+  private static int readGameMode(Scanner sc) {
+    while (true) {
+      System.out.println();
+      System.out.println("What kind of game would you like to play?");
+      System.out.println();
+      System.out.println("1. Human vs. Human");
+      System.out.println("2. Human vs. Computer");
+      System.out.println("3. Computer vs. Human");
+      System.out.println();
+      System.out.print("What is your selection? ");
+      String input = sc.nextLine().trim();
+      try {
+        int choice = Integer.parseInt(input);
+        if (choice >= 1 && choice <= 3) {
+          return choice;
+        }
+      } catch (NumberFormatException e) {
+        // Fall through
+      }
+      System.out.println("Invalid selection! Please enter 1, 2, or 3.");
+    }
+  }
+
   // Returns X if X wins, O if O wins, blank if tie
-  private static char playRound(Scanner sc, TicTacToeBoard board, char startingPlayer) {
+  private static char playRound(Scanner sc,
+                                TicTacToeBoard board,
+                                char startingPlayer,
+                                boolean xIsComputer,
+                                boolean oIsComputer,
+                                OpportunisticComputerPlayer xComputer,
+                                OpportunisticComputerPlayer oComputer) {
     board.reset();
     char player = startingPlayer;
     while (true) {
       System.out.println(board.toString());
-      int cell = readCell(sc, player);
+      int cell;
+      boolean isComputer = (player == 'X') ? xIsComputer : oIsComputer;
+      if (isComputer) {
+        OpportunisticComputerPlayer cpu =
+            (player == 'X') ? xComputer : oComputer;
+        cell = cpu.chooseMove(board);
+        System.out.println("Computer " + player + " chooses cell " + cell);
+      } else {
+        cell = readCell(sc, player);
+      }
       if (!board.mark(cell, player)) {
         System.out.println("Invalid move, try again.");
         continue;
@@ -87,11 +148,7 @@ public class App {
 
   // Prints the current game log to the console
   private static void printGameLog(GameStats stats) {
-    System.out.println("\n===== GAME LOG =====");
-    System.out.println("X Wins: " + stats.xWins);
-    System.out.println("O Wins: " + stats.oWins);
-    System.out.println("Ties:   " + stats.ties);
-    System.out.println("====================\n");
+    System.out.print(formatGameLog(stats.xWins, stats.oWins, stats.ties));
   }
 
   // Asks the user if they want to play again, returns true if yes, false if no
@@ -109,13 +166,19 @@ public class App {
     }
   }
 
+  // Formats the game log as a string for display
+  static String formatGameLog(int xWins, int oWins, int ties) {
+    return "===== GAME LOG =====\n" +
+           "X Wins: " + xWins + "\n" +
+           "O Wins: " + oWins + "\n" +
+           "Ties:   " + ties + "\n" +
+           "====================\n";
+  }
+
   // Saves the game log to a file
   private static void saveGameLog(int xWins, int oWins, int ties) {
     try (FileWriter writer = new FileWriter("tictactoe_log.txt")) {
-      writer.write("===== TIC TAC TOE GAME LOG =====\n");
-      writer.write("X Wins: " + xWins + "\n");
-      writer.write("O Wins: " + oWins + "\n");
-      writer.write("Ties:   " + ties + "\n");
+      writer.write(formatGameLog(xWins, oWins, ties));
       writer.write("================================\n");
       System.out.println("Game log saved to tictactoe_log.txt");
     }

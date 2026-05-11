@@ -2,18 +2,19 @@ package org.example;
 
 public class TicTacToeBoard {
     private char[] board = new char[9];
+
     // Initialize board with cells 1 through 9
     public TicTacToeBoard() {
-        for (int i = 0; i < 9; i++) {
-            board[i] = (char)('1' + i);
-        }
+        reset();
     }
+
     // Reset the board to default state
     public void reset() {
         for (int i = 0; i < 9; i++) {
             board[i] = (char)('1' + i);
         }
     }
+
     // Mark a cell with current player's symbol
     public boolean mark(int cell, char player) {
         if (cell < 1 || cell > 9) {
@@ -26,6 +27,7 @@ public class TicTacToeBoard {
         board[index] = player;
         return true;
     }
+
     // Loop through each cell to check if the board is full
     public boolean isFull() {
         for (int i = 0; i < 9; i++) {
@@ -35,6 +37,50 @@ public class TicTacToeBoard {
         }
         return true;
     }
+
+    // Check if the board is empty
+    public boolean isEmpty() {
+        for (int i = 0; i < 9; i++) {
+            if (board[i] == 'X' || board[i] == 'O') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Count how many marks are on the board
+    public int getMarkCount() {
+        int count = 0;
+        for (int i = 0; i < 9; i++) {
+            if (board[i] == 'X' || board[i] == 'O') {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    // Check if a specific cell is free
+    public boolean isCellFree(int cell) {
+        if (cell < 1 || cell > 9) {
+            return false;
+        }
+        int index = cell - 1;
+        return board[index] != 'X' && board[index] != 'O';
+    }
+
+    // Check if a player would win if they marked a specific cell
+    public boolean wouldWinIfMarked(int cell, char player) {
+        if (!isCellFree(cell)) {
+            return false;
+        }
+        int index = cell - 1;
+        char old = board[index];
+        board[index] = player;
+        char winner = checkWinner();
+        board[index] = old;
+        return winner == player;
+    }
+
     // Check all winning combinations for a winner
     public char checkWinner() {
         // Rows
@@ -48,9 +94,10 @@ public class TicTacToeBoard {
         // Diagonals
         if (board[0] == board[4] && board[4] == board[8]) return board[0];
         if (board[2] == board[4] && board[4] == board[6]) return board[2];
-        // No winning combination executes the following:
+        // No win combo found executes the following:
         return ' ';
     }
+
     // Return a string version of the board
     public String toString() {
         String s = "";
